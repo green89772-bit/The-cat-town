@@ -1,13 +1,13 @@
 import type { TTSStylePreset } from "../utils/ttsEngine";
 
 export const GAME_IMAGES = {
-  pilot: "/src/assets/images/illust_pilot_1796865145817.jpg",
-  zookeeper: "/src/assets/images/illust_zookeeper_1796865145875.jpg",
-  astronomer: "/src/assets/images/illust_astronomer_1796865147989.jpg",
-  baseballPlayer: "/src/assets/images/illust_baseball_player_1796865149064.jpg",
-  parkComic: "/src/assets/images/illust_park_comic_1796865149704.jpg",
-  catTownMeadow: "/src/assets/images/illust_cat_town_meadow_1796865149806.jpg",
-  teacherPenny: "/src/assets/images/teacher_penny_avatar_1796871871960.jpg",
+  pilot: "./illust_pilot_1796865145817.jpg",
+  zookeeper: "./illust_zookeeper_1796865145875.jpg",
+  astronomer: "./illust_astronomer_1796865147989.jpg",
+  baseballPlayer: "./illust_baseball_player_1796865149064.jpg",
+  parkComic: "./illust_park_comic_1796865149704.jpg",
+  catTownMeadow: "./illust_cat_town_meadow_1796865149806.jpg",
+  teacherPenny: "./teacher_penny_avatar_1796871871960.jpg",
 } as const;
 
 export type ZoneId = "spelling" | "chant" | "grammar" | "builder" | "story";

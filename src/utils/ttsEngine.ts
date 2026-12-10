@@ -34,6 +34,15 @@ class TTSEngine {
 
   constructor() {
     if (typeof window !== "undefined") {
+      // On pure static hosts like GitHub Pages (*.github.io), no Express backend exists.
+      // Immediately use browser American English speech with zero 404/405 API requests.
+      const host = window.location.hostname.toLowerCase();
+      if (host.endsWith("github.io") || window.location.protocol === "file:") {
+        this.quotaPausedUntil = Date.now() + 24 * 60 * 60 * 1000;
+        this.healthChecked = true;
+        return;
+      }
+
       try {
         const stored = Number(window.sessionStorage.getItem(QUOTA_STORAGE_KEY) || "0");
         if (Number.isFinite(stored) && stored > Date.now()) {
@@ -60,19 +69,30 @@ class TTSEngine {
     this.healthChecked = true;
     try {
       const res = await fetch("/api/health");
-      if (!res.ok) return;
+      if (!res.ok) {
+        // Static host without backend server (404/405): use browser voice cleanly
+        this.pauseGeminiUntil(24 * 60 * 60 * 1000);
+        return;
+      }
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        this.pauseGeminiUntil(24 * 60 * 60 * 1000);
+        return;
+      }
       const data = (await res.json()) as {
+        ok?: boolean;
         ttsConfigured?: boolean;
         ttsQuotaAvailable?: boolean;
         retryAfterSec?: number;
       };
-      if (data.ttsConfigured === false) {
+      if (!data.ok || data.ttsConfigured === false) {
         this.pauseGeminiUntil(60 * 60 * 1000);
       } else if (data.ttsQuotaAvailable === false && data.retryAfterSec) {
         this.pauseGeminiUntil(data.retryAfterSec * 1000);
       }
     } catch {
-      // Ignore transient health check issues
+      // Network/static host error: pause backend TTS so browser voice takes over smoothly
+      this.pauseGeminiUntil(60 * 60 * 1000);
     }
   }
 
@@ -174,7 +194,19 @@ class TTSEngine {
           return null;
         }
 
+        if (response.status === 404 || response.status === 405) {
+          // Pure static hosting without backend /api/tts endpoint
+          this.pauseGeminiUntil(24 * 60 * 60 * 1000);
+          return null;
+        }
+
         if (!response.ok) {
+          return null;
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("audio/")) {
+          this.pauseGeminiUntil(24 * 60 * 60 * 1000);
           return null;
         }
 
