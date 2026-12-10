@@ -1,0 +1,6 @@
+{
+  "name": "Cat Rescue: English Quest",
+  "description": "A cheerful storybook classroom English quest game for A1 elementary learners featuring Team A vs Team B play, crystal-cage cat rescues, Cat Town care, and Gemini Aoede voice narration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
